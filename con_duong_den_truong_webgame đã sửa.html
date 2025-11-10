@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Khởi động – Hành trình đến trường</title>
+  <style>
+    :root{--accent:#ff6b39;--accent2:#2b8cff;--muted:#6b7a86}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Arial}
+    body{margin:0;background:linear-gradient(#cfeefe,#f7fbff);display:flex;align-items:center;justify-content:center;height:100vh}
+    .game-wrap{width:1000px;max-width:96vw;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(12,30,60,0.12);overflow:hidden}
+    header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#fff,#f3fbff)}
+    header h1{margin:0;font-size:18px}
+    .score{font-weight:800;color:var(--accent2)}
+
+    .stage-area{position:relative;height:520px;padding:18px}
+    /* map panel */
+    .map-panel{position:relative;background:linear-gradient(#fef7e6,#fff);height:420px;border-radius:12px;margin:6px 12px;padding:12px;border:2px solid #fde6d6}
+    svg.map{width:100%;height:100%;display:block}
+
+    /* UI card */
+    .ui{position:absolute;right:28px;top:26px;width:340px;padding:14px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(12,30,60,0.08)}
+    .q{font-weight:700;margin-bottom:10px;color:#123}
+    .answers{display:flex;flex-direction:column;gap:8px}
+    button.ans{padding:10px;border-radius:8px;border:1px solid #eef5ff;background:#fff;text-align:left;cursor:pointer}
+    button.ans:hover{background:#f0fbff}
+
+    footer{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#f6fbff}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent2);color:#fff;cursor:pointer}
+
+    /* node styles */
+    .node{cursor:pointer}
+    .node .circle{fill:var(--accent2);stroke:#fff;stroke-width:4}
+    .node .num{fill:#fff;font-weight:800;font-size:14px}
+
+    /* student avatar */
+    .avatar{pointer-events:none}
+
+    @media (max-width:720px){.ui{position:static;width:auto;margin:10px}}
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <header>
+      <h1>Khởi động – Hành trình đến trường</h1>
+      <div class="score">Điểm: <span id="score">0</span>/100</div>
+    </header>
+
+    <div class="stage-area">
+      <div class="map-panel">
+        <svg class="map" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" id="mapSVG">
+          <defs>
+            <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fefcf6"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient>
+            <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.12"/></filter>
+          </defs>
+
+          <rect x="0" y="0" width="1200" height="420" fill="url(#sky)" rx="8"/>
+
+          <g id="city">
+            <rect x="30" y="80" width="90" height="120" rx="8" fill="#ffd9b2"/>
+            <rect x="130" y="60" width="120" height="140" rx="8" fill="#ffe8a8"/>
+            <rect x="320" y="40" width="140" height="160" rx="8" fill="#d0f0ff"/>
+            <rect x="520" y="70" width="110" height="130" rx="8" fill="#f9e0ff"/>
+            <rect x="760" y="50" width="160" height="150" rx="8" fill="#e6f9d8"/>
+            <rect x="980" y="80" width="120" height="120" rx="8" fill="#ffdbe6"/>
+          </g>
+
+          <path id="route" d="M80,340 C200,280 260,180 360,200 C460,220 520,310 640,300 C760,290 820,200 940,220 C1060,240 1120,320 1180,300" fill="none" stroke="#ffdfb7" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" filter="url(#softShadow)"/>
+
+          <g id="nodes">
+            <g class="node" data-i="0" transform="translate(80,340)">
+              <circle class="circle" r="24" cx="0" cy="0"/>
+              <text class="num" x="0" y="6" text-anchor="middle">1</text>
+            </g>
+            <g class="node" data-i="1" transform="translate(360,200)">
+              <circle class="circle" r="24" cx="0" cy="0"/>
+              <text class="num" x="0" y="6" text-anchor="middle">2</text>
+            </g>
+            <g class="node" data-i="2" transform="translate(520,310)">
+              <circle class="circle" r="24" cx="0" cy="0"/>
+              <text class="num" x="0" y="6" text-anchor="middle">3</text>
+            </g>
+            <g class="node" data-i="3" transform="translate(760,260)">
+              <circle class="circle" r="24" cx="0" cy="0"/>
+              <text class="num" x="0" y="6" text-anchor="middle">4</text>
+            </g>
+            <g class="node" data-i="4" transform="translate(1120,300)">
+              <circle class="circle" r="24" cx="0" cy="0"/>
+              <text class="num" x="0" y="6" text-anchor="middle">5</text>
+            </g>
+          </g>
+
+          <g id="props">
+            <g transform="translate(230,250)">
+              <rect x="-30" y="-30" width="60" height="40" rx="6" fill="#fff3c6" stroke="#e6c27a"/>
+              <polygon points="-40,-30 0,-60 40,-30" fill="#ffb47a"/>
+            </g>
+            <g transform="translate(640,150)">
+              <rect x="-36" y="-30" width="72" height="52" rx="6" fill="#d0f0ff" stroke="#9fd6ff"/>
+              <circle cx="0" cy="-30" r="24" fill="#3b8f2f"/>
+            </g>
+            <g transform="translate(1040,170)">
+              <rect x="-70" y="-36" width="140" height="64" rx="8" fill="#fff1b6" stroke="#d9c080"/>
+              <text x="0" y="6" text-anchor="middle" font-weight="800" fill="#6b4a1f">TRƯỜNG</text>
+            </g>
+          </g>
+
+          <g id="avatar" class="avatar" transform="translate(80,340) scale(0.9)">
+            <g transform="translate(-12,-70)">
+              <rect x="-6" y="6" width="20" height="28" rx="4" fill="#ffd2d2" opacity="0.95"/>
+            </g>
+            <g transform="translate(-12,-20)">
+              <circle cx="12" cy="-30" r="18" fill="#ffd9b8" stroke="#e6bfa0"/>
+              <path d="M6,-36 q12 -12 24 0" fill="#2b2b2b"/>
+              <rect x="0" y="-10" width="24" height="34" rx="6" fill="#fff" stroke="#cfd8e6"/>
+              <rect x="6" y="14" width="12" height="12" rx="2" fill="#2b8cff"/>
+            </g>
+          </g>
+
+        </svg>
+      </div>
+
+      <div class="ui" id="ui">
+        <div class="q" id="question">Nhấn Bắt đầu để chơi</div>
+        <div class="answers" id="answers"></div>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">Mỗi câu đúng: <strong>+20 điểm</strong></div>
+      </div>
+
+    </div>
+
+    <footer>
+      <div style="display:flex;gap:8px;align-items:center;margin-left:18px">
+        <button class="btn" id="startBtn">Bắt đầu</button>
+        <button class="btn" id="restartBtn" style="background:#ff8c66">Chơi lại</button>
+      </div>
+      <div style="margin-right:18px;color:var(--muted)">Chặng: <span id="stageText">0/5</span></div>
+    </footer>
+  </div>
+
+  <audio id="bgm" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_ae3d8b0bcd.mp3?filename=ukulele-joy-136152.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    // QUESTIONS: from KHỞI ĐỘNG.docx
+    const QUESTIONS=[
+      {q:'Dãy chất nào là oxide?',
+       choices:['CaO, CO2','HCl, H2SO4','NaOH, KOH','NaCl, KNO3'], a:0},
+      {q:'Tên gọi của CaO là?', choices:['Sodium oxide','Calcium oxide','Carbon oxide','Iron (II) oxide'], a:1},
+      {q:'Hoàn Thành PTHH: S + ...?... → SO2 ', choices:['O2','H2','N2','Cl2'], a:0},
+      {q:'Hoàn thành phản ứng sau: Oxide base + Acid → ...?... + Nước ', choices:['Muối','Acid','Base','Oxide'], a:0},
+      {q:'Khí nào sau đây gây ra hiệu ứng nhà kính mạnh nhất?', choices:['O2  ','CO2','N2','H₂'], a:1}
+    ];
+
+    const NODE_POS = [ {x:80,y:340}, {x:360,y:200}, {x:520,y:310}, {x:760,y:260}, {x:1120,y:300} ];
+
+    let stage=0, score=0, playing=false;
+    const scoreEl=document.getElementById('score');
+    const qEl=document.getElementById('question');
+    const aEl=document.getElementById('answers');
+    const avatar=document.getElementById('avatar');
+    const nodes = Array.from(document.querySelectorAll('.node'));
+    const stageText=document.getElementById('stageText');
+    const bgm=document.getElementById('bgm');
+
+    function setStageText(){stageText.textContent = Math.min(stage+1,5) + '/5';}
+    setStageText();
+
+    function renderQuestion(){const item=QUESTIONS[stage];qEl.textContent = 'Câu '+(stage+1)+': '+item.q; aEl.innerHTML=''; item.choices.forEach((c,i)=>{const b=document.createElement('button'); b.className='ans'; b.textContent = String.fromCharCode(65+i)+'. '+c; b.onclick = ()=>choose(i); aEl.appendChild(b);});}
+
+    function choose(i){if(!playing) return; const correct = QUESTIONS[stage].a; [...aEl.children].forEach(b=>b.disabled=true); if(i===correct){score+=20;scoreEl.textContent=score; playRight(); moveToNext();} else {playWrong(); shakeWrong(); alert('Sai rồi! Cố gắng lần sau.');}}
+
+    function moveToNext(){const target = NODE_POS[stage]; const tx = target.x, ty = target.y; avatar.style.transition = 'transform 900ms cubic-bezier(.2,.9,.3,1)'; avatar.setAttribute('transform', `translate(${tx},${ty}) scale(0.9)`); highlightNode(stage); setTimeout(()=>{stage++; setStageText(); if(stage<QUESTIONS.length){renderQuestion();} else finishGame();}, 1000);} 
+
+    function highlightNode(i){const g = nodes[i]; if(!g) return; const c = g.querySelector('.circle'); c.setAttribute('fill', 'var(--accent)'); c.setAttribute('stroke','#fff'); c.setAttribute('r', '30'); setTimeout(()=>{c.setAttribute('r','24');},700); }
+
+    function finishGame(){playing=false; bgm.pause(); setTimeout(()=>{alert('Bạn đã đến trường! Tổng điểm: '+score+'/100');},200);} 
+
+    function playRight(){try{const s = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA='); s.play();}catch(e){} }
+    function playWrong(){try{const s = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA='); s.play();}catch(e){} }
+    function shakeWrong(){const ui=document.querySelector('.ui'); ui.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:400});}
+
+    document.getElementById('startBtn').onclick = ()=>{ if(!playing){startGame();}};
+    document.getElementById('restartBtn').onclick = ()=>{ resetGame(); startGame(); };
+
+    function startGame(){playing=true; stage=0; score=0; scoreEl.textContent=0; avatar.setAttribute('transform', `translate(${NODE_POS[0].x},${NODE_POS[0].y}) scale(0.9)`); renderQuestion(); setStageText(); bgm.currentTime=0; bgm.play().catch(()=>{}); }
+
+    function resetGame(){playing=false; stage=0; score=0; scoreEl.textContent=0; avatar.setAttribute('transform', `translate(${NODE_POS[0].x},${NODE_POS[0].y}) scale(0.9)`); qEl.textContent='Nhấn Bắt đầu để chơi'; aEl.innerHTML=''; setStageText(); bgm.pause(); }
+
+    (function init(){ avatar.setAttribute('transform', `translate(${NODE_POS[0].x},${NODE_POS[0].y}) scale(0.9)`); nodes.forEach((n,idx)=>{n.addEventListener('click', ()=>{ if(playing && idx===stage) { renderQuestion(); } }); }); })();
+
+  </script>
+</body>
+</html>
